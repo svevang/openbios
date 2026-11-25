@@ -195,6 +195,30 @@ openpic_init(const char *path, phys_addr_t addr)
         fword("finish-device");
 }
 
+/*
+ * New World sound-objects: NUL-separated entries, the property includes the
+ * final entry's explicit NUL but not the implicit string terminator.
+ */
+static const char screamer_sound_objects[] =
+        "init operation 2 param 00000001 param-size 4\0"
+        "feature index 0 model Proj7PowerControl\0"
+        "feature index 1 model USBSubwoofer\0"
+        "feature index 2 model NotifySSprockets\0"
+        "detect bit-mask 2 bit-match 2 device 2 index 0 model InSenseBitsDetect\0"
+        "detect bit-mask 4 bit-match 4 device 16 index 1 model InSenseBitsDetect\0"
+        "detect bit-mask 1 bit-match 0 device 32 index 2 model InSenseBitsDetect\0"
+        "input icon-id -16526 index 0 name-id -20520 port-connection 2 "
+        "port-type 0x656D6963 zero-gain 0 model ExternalMic\0"
+        "input icon-id -16526 index 1 name-id -20528 port-connection 2 "
+        "port-type 0x73696E6A zero-gain 0 model InputPort\0"
+        "input icon-id -20184 index 2 name-id -20540 port-connection 3 "
+        "port-type 0x6d6f646d zero-gain 0 model InputPort\0"
+        "input index 3 model NoInput\0"
+        "output device-mask 2 device-match 0 icon-id -16563 index 0 name-id -20525 "
+        "port-connection 2 port-type 0x6973706B model OutputPort\0"
+        "output device-mask 2 device-match 2 icon-id -16563 index 1 name-id -20524 "
+        "port-connection 1 port-type 0x6864706E model OutputPort\0";
+
 static void
 screamer_init(const char *path)
 {
@@ -238,25 +262,8 @@ screamer_init(const char *path)
             set_int_property(dnode, "name-id", 0xffffbf4d);
             set_property(dnode, "default-monitor", "none", 5);
     
-            set_property(dnode, "sound-objects",
-                                "init operation 2 param 00000001 param-size 4\0"
-                                "feature index 0 model Proj7PowerControl\0"
-                                "feature index 1 model USBSubwoofer\0"
-                                "feature index 2 model NotifySSprockets\0"
-                                "detect bit-mask 2 bit-match 2 device 2 index 0 model InSenseBitsDetect\0"
-                                "detect bit-mask 4 bit-match 4 device 16 index 1 model InSenseBitsDetect\0"
-                                "detect bit-mask 1 bit-match 0 device 32 index 2 model InSenseBitsDetect\0"
-                                "input icon-id -16526 index 0 name-id -20520 port-connection 2 "
-                                "port-type 0x656D6963 zero-gain 0 model ExternalMic\0"
-                                "input icon-id -16526 index 1 name-id -20528 port-connection 2 "
-                                "port-type 0x73696E6A zero-gain 0 model InputPort\0"
-                                "input icon-id -20184 index 2 name-id -20540 port-connection 3 "
-                                "port-type 0x6d6f646d zero-gain 0 model InputPort\0"
-                                "input index 3 model NoInput\0"
-                                "output device-mask 2 device-match 0 icon-id -16563 index 0 name-id -20525 "
-                                "port-connection 2 port-type 0x6973706B model OutputPort\0"
-                                "output device-mask 2 device-match 2 icon-id -16563 index 1 name-id -20524 "
-                                "port-connection 1 port-type 0x6864706E model OutputPort\0", 0x3e4);
+            set_property(dnode, "sound-objects", screamer_sound_objects,
+                         sizeof(screamer_sound_objects) - 1);
         }
 
         fword("finish-device");
