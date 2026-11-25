@@ -269,6 +269,16 @@ screamer_init(const char *path)
         fword("finish-device");
 }
 
+/*
+ * Only describe the sound hardware if QEMU says it emulates it: a
+ * missing fw_cfg key reads as 0, so older QEMUs get no davbus node.
+ */
+static int
+macio_has_screamer(void)
+{
+        return fw_cfg_read_i32(FW_CFG_PPC_HAS_SCREAMER) != 0;
+}
+
 static void
 davbus_init(const char *path, phys_addr_t addr)
 {
@@ -512,7 +522,9 @@ ob_macio_heathrow_init(const char *path, phys_addr_t addr)
     macio_nvram_init(path, addr);
     escc_init(path, addr);
     macio_ide_init(path, addr, 2);
-    davbus_init(path, addr);
+    if (macio_has_screamer()) {
+        davbus_init(path, addr);
+    }
 
     aliases = find_dev("/aliases");
     set_property(aliases, "mac-io", path, strlen(path) + 1);
@@ -535,7 +547,9 @@ ob_macio_keylargo_init(const char *path, phys_addr_t addr)
     escc_init(path, addr);
     macio_ide_init(path, addr, 2);
     openpic_init(path, addr);
-    davbus_init(path, addr);
+    if (macio_has_screamer()) {
+        davbus_init(path, addr);
+    }
 
     aliases = find_dev("/aliases");
     set_property(aliases, "mac-io", path, strlen(path) + 1);
